@@ -1,8 +1,9 @@
 #include "redis/redis.h"
+#include "redis/socket.h"
 
 #include <cstring>
 #include <iostream>
-#include <stdexcept>
+
 #include <unistd.h>
 #include <sys/socket.h>
 #include <netinet/in.h>
@@ -11,91 +12,57 @@
 namespace redis {
 namespace net {
 
-Server::Server() 
-    : sock_fd(0)
-    , addr({}) {
-    // Create the socket
-    sock_fd = socket(AF_INET, SOCK_STREAM, 0);    
-    if (sock_fd == -1) {
-        perror("socket");
-        throw std::runtime_error("Failed to make socket");
-    }
-
-    // Set SO_REUSEADDR true
-    int val = 1;
-    int res = setsockopt(sock_fd, SOL_SOCKET, SO_REUSEADDR, &val, sizeof(val));
-    if (res == -1) {
-        perror("setsockopt");
-        throw std::runtime_error("Failed to set socket option");
-    }
-
-    // Clear out the address field.
-    memset(&addr, 0, sizeof(addr));
-
-    // Set address options
-    addr.sin_family = AF_INET;
-    addr.sin_port = htons(50'000);     // port
-    addr.sin_addr.s_addr = htonl(0); // 0.0.0.0
-
-    // Bind to the address
-    res = bind(sock_fd, reinterpret_cast<const sockaddr *>(&addr), sizeof(addr));
-    if (res == -1) {
-        perror("bind");
-        throw std::runtime_error("Failed to bind socket");
-    }
-
-    // Try to start listening on the address.
-    res = listen(sock_fd, SOMAXCONN);
-    if (res == -1) {
-        perror("listen");
-        throw std::runtime_error("Failed to begin listening on socket");
-    }
+Server::Server(uint32_t address, uint16_t port, uint16_t num_connections) 
+    : s() {
+    s.set_option(Socket::SocketOption::ReuseAddress);
+    s.bind_socket(address, port);
+    s.listen_socket(num_connections);
 }
+
 void Server::run() {
-    char buf[MAX_BUF];
-    int bytes_recd, connect_fd, written;
-    socklen_t len = sizeof(addr);
-    
+    uint8_t buf[MAX_BUF];
+
     while (true) {
-        connect_fd = accept(sock_fd, reinterpret_cast<sockaddr *>(&addr), &len);
-        if (connect_fd == -1) {
-            perror("accept");
-            goto restart;
-        }
-        std::cout << "got a connection\n";
-    
-        bytes_recd = recv(connect_fd, buf, MAX_BUF, 0);
-        if (bytes_recd == -1) {
-            perror("recv");
-            goto close_socket;
-        } else if (bytes_recd == 0) {
-            std::cout << "connection closed.\n";
-            goto restart; // the assumption is that the fd was closed by the client.
-        }
-        std::cout << "got " << bytes_recd << " bytes back\n";
+        Socket peer = s.accept_socket();
 
-        written = 0;
-        while(written < bytes_recd) {
-            int bytes_sent = send(connect_fd, buf + written, bytes_recd - written, 0);
-            if (bytes_sent == -1) {
-                perror("send");
-                goto close_socket;
-            }
+        memset(buf, 0, sizeof(buf));
+        peer.receive_all(buf, sizeof(MessageType));
 
-            written += bytes_sent;
+        uint32_t type = *reinterpret_cast<uint32_t *>(buf);
+        if (type != (uint32_t)MessageType::TEXT_MESSAGE) {
+            throw std::runtime_error("Message type unknown.");
         }
 
-    close_socket:
-        close(connect_fd);
-        std::cout << "closed the socket\n"; 
-    
-    restart: 
-        continue;
+        memset(buf, 0, MAX_BUF);
+        peer.receive_all(buf, MAX_BUF);
+        std::cout << "[TEXT_MESSAGE <<] " << buf << "\n";
+
+        peer.send_all(buf, MAX_BUF);
+        std::cout << "[TEXT_MESSAGE >>] " << buf << "\n";
     }
 }
 
-Client::Client() {}
-void Client::run() {}
+Client::Client(uint32_t connect_address, uint16_t connect_port) {
+    s.connect_socket(connect_address, connect_port); 
+}
 
+
+void Client::run() {
+    uint8_t buf[MAX_BUF];
+
+    MessageType type = MessageType::TEXT_MESSAGE;
+    memcpy(buf, &type, sizeof(MessageType));
+    s.send_all(buf, sizeof(MessageType));
+   
+    memset(buf, 0, MAX_BUF);
+    snprintf(reinterpret_cast<char *>(buf), MAX_BUF, "Hello world!");
+    std::cout << "[TEXT_MESSAGE >>] " << buf << "\n";
+    s.send_all(buf, MAX_BUF);
+
+    memset(buf, 0, MAX_BUF);
+    s.receive_all(buf, MAX_BUF);
+    std::cout << "[TEXT_MESSAGE <<] " << buf << "\n";
 }
-}
+
+} // net
+} // redis

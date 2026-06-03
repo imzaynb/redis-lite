@@ -17,6 +17,7 @@
 # Static library (compiled artifacts)
 add_library(redis_lib STATIC
   redis/redis.cpp
+  redis/socket.cpp
 )
 
 # target_link_libraries(rsa_lib PUBLIC 
