@@ -1,10 +1,10 @@
-#ifndef  __REDIS_ERRORS_H__
-#define  __REDIS_ERRORS_H__
+#ifndef  __REDIS_SOCKET_ERRORS_H__
+#define  __REDIS_SOCKET_ERRORS_H__
 
 #include <stdexcept>
 
 namespace redis {
-namespace net {
+namespace network {
 
 // Socket creation/manipulation errors
 class SocketError : public std::runtime_error {
@@ -76,7 +76,7 @@ public:
 
 };
 
-} // net
+} // network
 } // redis
 
-#endif //__REDIS_ERRORS_H__
+#endif //__REDIS_SOCKET_ERRORS_H__

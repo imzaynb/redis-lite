@@ -1,7 +1,7 @@
-#ifndef  __REDIS_REDIS_H__
-#define  __REDIS_REDIS_H__
+#ifndef  __REDIS_PROTOCOL_SERVICE_H__
+#define  __REDIS_PROTOCOL_SERVICE_H__
 
-#include "redis/socket.h"
+#include "redis/network/socket.h"
 #include <cstdint>
 #include <netinet/in.h>
 #include <sys/socket.h>
@@ -10,7 +10,7 @@
 const int MAX_BUF = 4096;
 
 namespace redis {
-namespace net {
+namespace protocol {
 
 enum class MessageType : uint32_t {
     TEXT_MESSAGE
@@ -23,7 +23,7 @@ public:
     void run();
 
 private: 
-    Socket s;
+    network::Socket s;
 };
 
 class Client {
@@ -33,10 +33,10 @@ public:
     void run();
 
 private:
-    Socket s;
+    network::Socket s;
 };
 
-} // net
+} // protocol
 } // redis
 
-#endif //__REDIS_REDIS_H__
+#endif //__REDIS_PROTOCOL_SERVICE_H__

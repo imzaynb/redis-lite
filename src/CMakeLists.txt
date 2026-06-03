@@ -1,33 +1,53 @@
-# Header-only / templated math library
-# add_library(rsa_math INTERFACE)
-#
-# target_include_directories(rsa_math
-#   INTERFACE
-#   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../include/rsa_math>
-#   $<INSTALL_INTERFACE:include/rsa_math>
-# )
-#
-# add_library(rsa_io INTERFACE)
-# target_include_directories(rsa_io
-#   INTERFACE
-#   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../include/rsa_io>
-#   $<INSTALL_INTERFACE:include/rsa_io>
-# )
-#
-# Static library (compiled artifacts)
-add_library(redis_lib STATIC
-  redis/redis.cpp
-  redis/socket.cpp
+# ===================== #
+# 1. Socket Layer       #
+# ===================== #
+add_library(redis_network
+  STATIC
+    network/socket.cpp
 )
 
-# target_link_libraries(rsa_lib PUBLIC 
-#   rsa_math
-# )
-
-target_include_directories(redis_lib
+target_include_directories(redis_network
   PUBLIC
-  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../include/redis_lib>
-  $<INSTALL_INTERFACE:include/redis_lib>
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../include>
+    $<INSTALL_INTERFACE:include>
 )
 
 
+# ===================== #
+# 2. Runtime Layer      #
+# ===================== #
+add_library(redis_runtime 
+  STATIC
+    runtime/event_loop.cpp
+)
+
+target_include_directories(redis_runtime
+  PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../include>
+    $<INSTALL_INTERFACE:include>
+)
+
+target_link_libraries(redis_runtime
+  PUBLIC 
+    redis_network
+)
+
+# ===================== #
+# 3. Protocol Layer     #
+# ===================== #
+add_library(redis_protocol 
+  STATIC
+    protocol/service.cpp # temporary
+)
+
+target_include_directories(redis_protocol
+  PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../include>
+    $<INSTALL_INTERFACE:include>
+)
+
+target_link_libraries(redis_protocol 
+  PUBLIC 
+    redis_runtime
+    redis_network
+)

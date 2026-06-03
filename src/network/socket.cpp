@@ -1,6 +1,6 @@
-#include "redis/socket.h"
+#include "redis/network/socket.h"
 
-#include "redis/errors.h"
+#include "redis/network/errors.h"
 
 #include <iostream>
 #include <sys/socket.h>
@@ -9,7 +9,7 @@
 #include <errno.h>
 
 namespace redis {
-namespace net {
+namespace network {
 
 Socket::Socket() 
     : fd(0)
@@ -238,5 +238,5 @@ std::ostream& operator<<(std::ostream &os, const Socket &s) {
               "    socket_state=" << s.socket_state << "\n"
               "}\n";
 }
-} // net
+} // network
 } // redis

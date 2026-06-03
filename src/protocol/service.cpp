@@ -1,5 +1,6 @@
-#include "redis/redis.h"
-#include "redis/socket.h"
+#include "redis/protocol/service.h"
+
+#include "redis/network/socket.h"
 
 #include <cstring>
 #include <iostream>
@@ -9,8 +10,10 @@
 #include <netinet/in.h>
 #include <netinet/tcp.h>
 
+using namespace redis::network;
+
 namespace redis {
-namespace net {
+namespace protocol {
 
 Server::Server(uint32_t address, uint16_t port, uint16_t num_connections) 
     : s() {
@@ -64,5 +67,5 @@ void Client::run() {
     std::cout << "[TEXT_MESSAGE <<] " << buf << "\n";
 }
 
-} // net
+} // protocol
 } // redis

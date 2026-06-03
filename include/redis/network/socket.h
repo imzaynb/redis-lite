@@ -1,5 +1,5 @@
-#ifndef  __REDIS_SOCKET_H__
-#define  __REDIS_SOCKET_H__
+#ifndef  __REDIS_SOCKET_SOCKET_H__
+#define  __REDIS_SOCKET_SOCKET_H__
 
 #include <netinet/in.h>
 #include <netinet/tcp.h>
@@ -7,7 +7,7 @@
 #include <memory>
 
 namespace redis {
-namespace net {
+namespace network {
 class Socket {
 public:
     /**
@@ -151,8 +151,8 @@ public:
     friend std::ostream& operator<<(std::ostream &os, const Socket &s);
 };
 
-} // net
+} // network
 } // redis
 
 
-#endif //__REDIS_SOCKET_H__
+#endif //__REDIS_SOCKET_SOCKET_H__

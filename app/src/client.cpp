@@ -1,7 +1,7 @@
-#include "redis/redis.h"
+#include "redis/protocol/service.h"
 
 int main(int argc, char **argv) {
-    redis::net::Client client(0, 50'000);
+    redis::protocol::Client client(0, 50'000);
     client.run();
     return 0;
 }
